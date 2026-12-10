@@ -15,3 +15,5 @@ Minigames für 2 bis 4 Spieler. Dieses Repository wird direkt von GitHub Pages a
 
 `server/` ist der Cloudflare Worker fuer den Online-Modus. Er leitet nur weiter; Spielaenderungen betreffen ihn nicht.
 Test lokal: `npx wrangler dev -c server/wrangler.jsonc`
+
+Live: `wss://party-games-server.kbebjo.workers.dev/r/CODE` (Cloudflare Workers Builds, Stammordner `/server`, Watch-Pfad `server/*`).
