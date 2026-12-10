@@ -32,7 +32,8 @@
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash-1242x2208.png">
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)" href="splash-2208x1242.png">
 <title>Party Minigames für 2 bis 4 Spieler</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Outfit";src:url(outfit.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}@font-face{font-family:"Outfit";src:url(outfit-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}</style>
 <style>
 :root{--bg:#0b0e1a;--ink:#f4f6ff;--mut:#8e98b8;--line:rgba(255,255,255,.1);--gold:#ffc83d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -165,6 +166,7 @@ body.sm .sb{gap:5px}
 <div id="menu" class="ov">
   <div class="wrap">
     <div class="head"><h1>Party Minigames</h1><div class="seg" id="pl"></div></div>
+    <button class="gold hidden" id="upd" style="margin-bottom:12px">Update laden</button>
     <section class="hero">
       <h2>Cup</h2>
       <div class="cupctl"><input type="range" id="cr" min="1" max="10" step="1" value="6" aria-label="Anzahl Spiele im Cup"><b id="cl">6</b></div>
@@ -172,6 +174,7 @@ body.sm .sb{gap:5px}
     </section>
     <div class="filters" id="flt"></div>
     <div class="grid" id="games"></div>
+    <p class="foot">© 2026 Oliver Kring<span id="off"></span> · 23c9bcd</p>
   </div>
 </div>
 
@@ -2918,7 +2921,19 @@ requestAnimationFrame(pvloop);
 (function(){
   const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
   if('serviceWorker' in navigator&&location.protocol!=='file:'&&!/claude\.(ai|com)|claudeusercontent/.test(location.hostname)){
-    addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+    const sw=navigator.serviceWorker;let go=false;
+    sw.addEventListener('controllerchange',()=>{if(go){go=false;location.reload()}});
+    addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+      const b=document.getElementById('upd');
+      const offer=()=>{if(reg.waiting&&sw.controller)b.classList.remove('hidden')};
+      const watch=w=>{if(w)w.addEventListener('statechange',offer)};
+      b.onclick=()=>{if(reg.waiting){go=true;reg.waiting.postMessage('update')}else location.reload()};
+      offer();watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
+      sw.ready.then(()=>caches.match('outfit.woff2')).then(r=>{if(r)document.getElementById('off').textContent=' · ✓ offline bereit'});
+      const check=()=>{if(document.visibilityState==='visible'&&navigator.onLine!==false)reg.update().catch(()=>{})};
+      document.addEventListener('visibilitychange',check);addEventListener('online',check);setInterval(check,60000);
+      if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    }).catch(()=>{}));
   }
   let wl=null;
   async function keepAwake(){try{if(navigator.wakeLock&&document.visibilityState==='visible'&&!(wl&&!wl.released))wl=await navigator.wakeLock.request('screen')}catch(e){}}
