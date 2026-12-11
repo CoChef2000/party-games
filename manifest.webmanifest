@@ -1,7 +1,7 @@
 {
   "name": "Party Minigames",
   "short_name": "Party Games",
-  "description": "Minigames für 2 bis 4 Spieler auf einem Bildschirm",
+  "description": "Minigames für 1 bis 6 Spieler auf einem Bildschirm",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
