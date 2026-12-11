@@ -163,6 +163,7 @@ body.sm .npan{gap:8px}body.sm .onb{padding:6px 10px;font-size:12px}
 .spseat button{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;padding:0;border:0;background:rgba(255,255,255,.1);color:var(--mut);display:flex;align-items:center;justify-content:center}
 .spseat button svg{width:13px;height:13px}.spseat button img{width:22px;height:22px;display:block}.spseat button.me{box-shadow:0 0 0 2px var(--gold)}
 body.sm .span button{width:30px;height:30px}body.sm .span img{width:26px;height:26px}
+#resume{display:flex;align-items:center;gap:8px}#resume b{font-weight:800}
 #spp{display:flex;align-items:center;gap:10px}#spp b{font-weight:800;opacity:.75}
 .spavg{display:flex;align-items:center;gap:8px;font-size:20px}.spavg img{width:22px;height:22px;border-radius:50%}
 .lv{margin-left:auto;min-width:26px;padding:2px 7px;border-radius:999px;background:rgba(255,200,61,.16);color:var(--gold);font-weight:800;font-size:12px;text-align:center}
@@ -3676,7 +3677,8 @@ function spPlace(){
   const l=GAMES.filter(g=>!(SP.g[g.name]&&SP.g[g.name][1]>0));
   if(!l.length)return;
   for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=l[i];l[i]=l[j];l[j]=t}
-  SP.place=true;N=2;series=null;cup={i:0,pts:[0,0,0,0],list:l};cupNext();
+  if(typeof stResume!=='undefined'){stResume=null}
+  SP.place=true;N=2;series=null;cup={i:0,pts:[0,0,0,0,0,0],list:l};cupNext();
 }
 const BOT='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4"/><circle cx="9" cy="13.5" r="1.3" fill="currentColor"/><circle cx="15" cy="13.5" r="1.3" fill="currentColor"/></svg>';
 function spSeg(){const on=!!(SP&&SP.on);[...$('pl').children].forEach((c,i)=>c.className=(i===0?on:!on&&i+1===N)?'on':'')}
@@ -3719,6 +3721,49 @@ function spUI(){
   const box=document.createElement('div');box.id='sp';box.className='sprow hidden';
   const hd=document.querySelector('.head');hd.parentNode.insertBefore(box,hd.nextSibling);
   spUI();
+})();
+/* ---------- Lokaler Speicher: Einstellungen und laufender Cup bleiben auf dem Geraet ---------- */
+function stCur(){
+  if(!cup||NET.on||!cup.list||!cup.list.length||state==='menu')return null;
+  const nx=state==='result'?cup.i+1:cup.i;
+  return nx<cup.list.length?{l:cup.list.map(g=>g.name),i:nx,p:cup.pts.slice(),pl:!!SP.place,n:N,sp:spActive()}:null;
+}
+function stSave(){
+  try{
+    const c=stCur()||(state==='menu'?stResume:null);
+    localStorage.setItem('pgsave',JSON.stringify({v:1,n:N,cl:cupLen,f:[...sel],c:c}));
+  }catch(e){}
+}
+let stResume=null;
+function stUI(){
+  let b=$('resume');
+  const ok=stResume&&state==='menu'&&!NET.want;
+  if(!ok){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='resume';b.className='gold';document.querySelector('.hero').appendChild(b)}
+  b.innerHTML=PLAY.replace('width="28" height="28"','width="18" height="18"')+'<b>'+(stResume.i+1)+' / '+stResume.l.length+'</b>';
+  b.onclick=()=>{
+    const r=stResume,l=r.l.map(n=>GAMES.find(g=>g.name===n)).filter(Boolean);stResume=null;stUI();
+    if(l.length!==r.l.length)return;
+    if(r.sp!==SP.on){SP.on=r.sp;spSave()}
+    SP.place=!!r.pl;N=r.pl?2:r.n;series=null;spUI();
+    cup={i:r.i,pts:r.p.concat([0,0,0,0,0,0]).slice(0,COL.length),list:l};cupNext();
+  };
+}
+(function(){
+  let s=null;try{s=JSON.parse(localStorage.getItem('pgsave')||'null')}catch(e){}
+  if(s&&s.v===1){
+    if(!SP.on&&!NET.want&&s.n>=2&&s.n<=COL.length)N=s.n;
+    if(s.cl>=1)cupLen=s.cl;
+    if(Array.isArray(s.f))s.f.forEach(x=>{if(FILTERS.some(q=>q[0]===x))sel.add(x)});
+    if(s.c&&s.c.l&&s.c.i<s.c.l.length)stResume=s.c;
+    spSeg();applyFilter();
+  }
+  const _sr3=showResult;showResult=function(){_sr3();stSave()};
+  const _tm3=toMenu;toMenu=function(){const c=stCur();_tm3();if(c)stResume=c;stSave();stUI()};
+  const _sc=startCup;startCup=function(){stResume=null;stUI();_sc()};$('cupb').onclick=()=>startCup();
+  setInterval(stSave,3000);addEventListener('pagehide',stSave);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stSave()});
+  stUI();
 })();
 requestAnimationFrame(loop);
 requestAnimationFrame(pvloop);
