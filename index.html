@@ -181,6 +181,9 @@ body.sm .sb{gap:5px}
 body.sm .ncode{font-size:38px}body.sm #nqr{width:110px;height:110px}body.sm .nslots img{width:38px;height:38px}
 body.sm .npan{gap:8px}body.sm .onb{padding:6px 10px;font-size:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage .ov{padding:calc(20px + var(--it,0px)) calc(20px + var(--ir,0px)) calc(20px + var(--ib,0px)) calc(20px + var(--il,0px))}
+body.sm #stage .ov{padding:calc(8px + var(--it,0px)) calc(14px + var(--ir,0px)) calc(8px + var(--ib,0px)) calc(14px + var(--il,0px))}
+#back{top:var(--it,0px)}#nskip{bottom:calc(12px + var(--ib,0px))}
 </style>
 </head>
 <body>
@@ -200,7 +203,7 @@ body.sm .npan{gap:8px}body.sm .onb{padding:6px 10px;font-size:12px}
     </section>
     <div class="filters" id="flt"></div>
     <div class="grid" id="games"></div>
-    <p class="foot">© 2026 Oliver Kring<span id="off"></span> · 53e3e4a</p>
+    <p class="foot">© 2026 Oliver Kring<span id="off"></span> · 0b0337f</p>
   </div>
 </div>
 
@@ -252,17 +255,21 @@ function drawParts(){
 }
 
 let por=false;
-let SA={l:0,r:0,t:0,b:0};
-function pt(e){return por?[e.clientY-SA.t,innerWidth-SA.r-e.clientX]:[e.clientX-SA.l,e.clientY-SA.t]}
+let SA={l:0,r:0,t:0,b:0},IN={l:0,r:0,t:0,b:0},FW=0,FH=0;
+function pt(e){const r=cv.getBoundingClientRect();return por?[e.clientY-r.top-IN.l,r.right-e.clientX-IN.t]:[e.clientX-r.left-IN.l,e.clientY-r.top-IN.t]}
 function resize(){
-  const d=window.devicePixelRatio||1;por=innerHeight>innerWidth;
+  const d=window.devicePixelRatio||1,vv=window.visualViewport;
+  try{if(scrollX||scrollY)scrollTo(0,0)}catch(e){}
+  const VW=vv?vv.width:innerWidth,VH=vv?vv.height:innerHeight,VX=vv?vv.offsetLeft:0,VY=vv?vv.offsetTop:0;por=VH>VW;
   const sa=getComputedStyle($('sa'));SA={t:parseFloat(sa.paddingTop)||0,r:parseFloat(sa.paddingRight)||0,b:parseFloat(sa.paddingBottom)||0,l:parseFloat(sa.paddingLeft)||0};
-  W=por?innerHeight-SA.t-SA.b:innerWidth-SA.l-SA.r;H=por?innerWidth-SA.l-SA.r:innerHeight-SA.t-SA.b;
-  const stg=$('stage');stg.style.width=W+'px';stg.style.height=H+'px';stg.style.left=por?'0px':SA.l+'px';stg.style.top=por?'0px':SA.t+'px';
-  stg.style.transform=por?'translate('+(innerWidth-SA.r)+'px,'+SA.t+'px) rotate(90deg)':'none';
+  IN=por?{l:SA.t,r:SA.b,t:SA.r,b:SA.l}:{l:SA.l,r:SA.r,t:SA.t,b:SA.b};
+  FW=por?VH:VW;FH=por?VW:VH;W=FW-IN.l-IN.r;H=FH-IN.t-IN.b;
+  const stg=$('stage');stg.style.width=FW+'px';stg.style.height=FH+'px';stg.style.left=VX+'px';stg.style.top=VY+'px';
+  stg.style.transform=por?'translateX('+VW+'px) rotate(90deg)':'translate(0px,0px)';
+  for(const k in IN)stg.style.setProperty('--i'+k,IN[k]+'px');
   document.body.classList.toggle('por',por);document.body.classList.toggle('sm',Math.min(W,H)<=520);
-  cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';
-  cx.setTransform(d,0,0,d,0,0);
+  cv.width=FW*d;cv.height=FH*d;cv.style.width=FW+'px';cv.style.height=FH+'px';
+  cx.setTransform(d,0,0,d,d*IN.l,d*IN.t);
   S=H>=W?Math.min(W*.94,H*.62):Math.min(H*.86,W*.56);
   OX=(W-S)/2;OY=(H-S)/2+(H>=W?0:6);K=S/1000;
   BR=Math.max(30,Math.min(62,Math.min(W,H)*.105));
@@ -2439,7 +2446,7 @@ function startCup(){
 function loop(){
   const now=performance.now()/1000,dt=Math.min(.05,now-(loop.l||now));loop.l=now;
   const bg=cx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0c1020');bg.addColorStop(1,'#151a33');
-  cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+  cx.fillStyle=bg;cx.fillRect(-IN.l,-IN.t,FW,FH);
   if(NET.guest)netGuest(dt);
   else{if(state==='countdown'){cd-=dt;hit.fill(0);const ck=Math.ceil(cd);if(ck!==loop.ck&&ck>0){loop.ck=ck;beep(520,.07)}if(cd<=0){state='play';resetInput();beep(990,.18)}}
   if(state==='play'){if(!netPaused())game.update(dt);updParts(dt);if(game.over){state='ending';endT=1.7;endAge=0;if(game.winner>=0)jingle()}}
@@ -2948,7 +2955,7 @@ function pvloop(){
   requestAnimationFrame(pvloop);
 }
 /* ---------- Online-Modus: der Host rechnet, die anderen schicken nur ihre Taste ---------- */
-const APPV='53e3e4a';
+const APPV='0b0337f';
 const NETURL=(()=>{try{return localStorage.getItem('pgsrv')}catch(e){return null}})()||'wss://party-games-server.kbebjo.workers.dev';
 const LAG=new Set(['Grab the Fish','Match','Traffic Light','Timer']);
 const NA='ACDEFGHJKMNPQRTUVWXY',HZ=15;
@@ -3153,7 +3160,7 @@ function netGuestMsg(o){
     const sv=cup;cup={i:o.i,list:{length:o.n}};
     try{spin(gm,()=>{})}finally{cup=sv}
   }else if(o.t==='hi'){
-    NET.bad=o.v!==APPV&&o.v!=='53e3e4a'&&APPV!=='53e3e4a'?o.v:null;netUI();
+    NET.bad=o.v!==APPV&&o.v!=='0b0337f'&&APPV!=='0b0337f'?o.v:null;netUI();
   }
 }
 function netGuestState(prev,s){
@@ -3336,6 +3343,9 @@ requestAnimationFrame(pvloop);
       }catch(e){}
     },{passive:true});
   }
+  if(window.visualViewport){visualViewport.addEventListener('resize',resize);visualViewport.addEventListener('scroll',resize)}
+  addEventListener('orientationchange',()=>[80,400,900].forEach(t=>setTimeout(resize,t)));
+  addEventListener('pageshow',resize);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(resize,60)});
   document.addEventListener('gesturestart',e=>e.preventDefault());
   document.addEventListener('dblclick',e=>e.preventDefault());
 })();

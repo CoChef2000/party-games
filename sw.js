@@ -1,5 +1,5 @@
 /* Service Worker: haelt das ganze Spiel auf dem Geraet. Wird von tools/patch.py erzeugt, nicht direkt aendern. */
-const V = 'party-games-53e3e4a';
+const V = 'party-games-0b0337f';
 const CORE = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'outfit.woff2', 'outfit-ext.woff2'];
 
 // Alles auf einmal laden (am HTTP-Cache vorbei). Fehlt eine Datei, bleibt die alte Version aktiv.
