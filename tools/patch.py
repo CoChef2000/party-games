@@ -67,7 +67,7 @@ rep("cx.fillStyle=bg;cx.fillRect(0,0,W,H);", "cx.fillStyle=bg;cx.fillRect(-IN.l,
 rep("</style>",
     "#stage .ov{padding:calc(20px + var(--it,0px)) calc(20px + var(--ir,0px)) calc(20px + var(--ib,0px)) calc(20px + var(--il,0px))}\n"
     "body.sm #stage .ov{padding:calc(8px + var(--it,0px)) calc(14px + var(--ir,0px)) calc(8px + var(--ib,0px)) calc(14px + var(--il,0px))}\n"
-    "#back{top:var(--it,0px)}#nskip{bottom:calc(12px + var(--ib,0px))}\n"
+    "#back{top:calc(6px + var(--it,0px))}#nskip{bottom:calc(12px + var(--ib,0px))}\n"
     "html,body{background:#0c1020 linear-gradient(#0c1020,#151a33) fixed}#dg{opacity:.45;font-size:10px}\n</style>")
 
 # Schrift lokal statt Google Fonts, damit offline alles gleich aussieht
