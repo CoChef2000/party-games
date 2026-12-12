@@ -3775,6 +3775,30 @@ function stUI(){
 })();
 /* ---------- Musik: eigene Chiptune-Stuecke, live erzeugt (offline, ohne Dateien) ---------- */
 const SONGS={
+  spannung:{bpm:100,sw:0,lead:'triangle',bass:'triangle',arp:0,pad:1,vol:.5,
+    ch:{A:['Am','Am','F','E'],B:['Dm','Am','E','E']},form:'AAB',
+    dr:{k:'x.......x.......',s:'............r...',h:'h...h...h...h...'},
+    bs:'0.0.0.0.0.0.0.0.',
+    ld:{A:['E6 - - - - - - - . . . . . . . .','. . . . C6 - - - B5 - - - . . . .','A5 - - - - - - - . . . . C6 - - -','B5 - - - G#5 - - - . . . . . . . .'],
+        B:['F5 - - - A5 - - - D6 - - - . . . .','E6 - - - C6 - - - A5 - - - . . . .','G#5 - - - B5 - - - E6 - - - - - - -','. . . . . . . . . . . . . . . .']}},
+  weltall:{bpm:124,sw:0,lead:'square',bass:'sawtooth',arp:1,pad:1,vol:.9,
+    ch:{A:['Em','C','D','Bm'],B:['C','D','Em','Em']},form:'AAB',
+    dr:{k:'x.....x...x.....',s:'....s.......s...',h:'.h.h.h.h.h.h.h.h'},
+    bs:'0...0...0.0.0...',
+    ld:{A:['B5 . . B5 . . E6 . D6 - - . B5 . A5 .','G5 - - . E5 . G5 . C6 - - . B5 . G5 .','F#5 - - . A5 . D6 . F#6 - - . E6 . D6 .','B5 - - - - - - . F#5 . A5 . B5 - - .'],
+        B:['E6 - - . D6 . C6 . G5 - - . C6 . E6 .','F#6 - - . E6 . D6 . A5 - - . D6 . F#6 .','G6 - - . F#6 . E6 . B5 - - . G5 . B5 .','E6 - - - - - - - . . . . . . . .']}},
+  chaos:{bpm:176,sw:0,lead:'square',bass:'triangle',arp:0,pad:0,vol:.95,
+    ch:{A:['C','G','C','G'],B:['F','C','G','C']},form:'AAB',
+    dr:{k:'x...x...x...x...',s:'..s...s...s...s.',h:'hhhhhhhhhhhhhhhh'},
+    bs:'0...7...0...7...',
+    ld:{A:['E5 E5 G5 . E5 E5 G5 . C6 - B5 - A5 - G5 .','D5 D5 F5 . D5 D5 F5 . B5 - A5 - G5 - F5 .','E5 G5 C6 . E5 G5 C6 . E6 - D6 - C6 - G5 .','F5 - E5 - D5 - B4 - G4 - - - . . . .'],
+        B:['A5 A5 C6 . A5 A5 C6 . F6 - E6 - D6 - C6 .','G5 G5 C6 . G5 G5 C6 . E6 - D6 - C6 - G5 .','F5 - G5 - A5 - B5 - D6 - - - B5 - G5 -','C6 - - - G5 - - - C5 - - - . . . .']}},
+  finale:{bpm:150,sw:0,lead:'square',bass:'sawtooth',arp:1,pad:1,vol:1,
+    ch:{A:['Am','G','F','E'],B:['Dm','E','Am','Am']},form:'AAB',
+    dr:{k:'x...x...x...x.x.',s:'....s.......s...',h:'h.h.h.h.h.h.h.h.'},
+    bs:'0.12.0.12.0.12.0.12.',
+    ld:{A:['A5 - - . E5 . A5 . C6 - B5 - A5 - G#5 .','G5 - - . D5 . G5 . B5 - A5 - G5 - F5 .','F5 - - . C5 . F5 . A5 - G5 - F5 - E5 .','E5 - G#5 - B5 - E6 - D6 - C6 - B5 - G#5 -'],
+        B:['D6 - - . A5 . F5 . D5 - F5 - A5 - D6 .','E6 - - . B5 . G#5 . E5 - G#5 - B5 - E6 .','C6 - B5 - A5 - E5 - A5 - C6 - E6 - - .','A5 - - - - - - - E5 - A5 - - - - -']}},
   menu:{bpm:96,sw:0,lead:'triangle',bass:'triangle',arp:0,pad:1,vol:.8,
     ch:{A:['C','Am','F','G'],B:['Dm','G','C','Am']},form:'AAB',
     dr:{k:'x.......x.......',s:'....r.......r...',h:'..h...h...h...h.'},
@@ -3851,14 +3875,16 @@ function muStep(s,i,t,sd){
   if(sn==='s'){muNoise(t,.16,.34*v,1800,true);muTone('triangle',190,t,.05,.18*v,2000,120)}
   else if(sn==='r')muNoise(t,.05,.16*v,2600,true);
   else if(sn==='g')muNoise(t,.05,.1*v,1800,true);
+  const en=MU.cur==='menu'?1:Math.min(1,Math.max(0,(t-MU.t0)/28));
   if(h==='h')muNoise(t,.035,.07*v,7500);else if(h==='o')muNoise(t,.14,.06*v,7000);
+  else if(en>.65&&st%2&&MU.cur!=='spannung')muNoise(t,.025,.04*v,8000);
   /* Bass */
   const bp=s.bsp[b%s.bsp.length],bt=bp[st%bp.length];
   if(bt&&bt!=='.')muTone(s.bass,muHz(c.r+(+bt)),t,sd*(s.bass==='triangle'?7.5:1.6),(s.bass==='triangle'?.32:.2)*v,s.bass==='triangle'?1200:700);
   /* Flaeche (ganzer Takt) */
   if(s.pad&&st===0)for(const n of c.iv)muTone('sawtooth',muHz(c.r+24+n),t,sd*15.5,.035*v,900);
   /* Arpeggio */
-  if(s.arp){const n=c.iv[st%c.iv.length]+(st%8>=4?12:0);muTone('square',muHz(c.r+36+n),t,sd*.7,.03*v,2600)}
+  if(s.arp&&(en>.25||MU.cur==='menu')){const n=c.iv[st%c.iv.length]+(st%8>=4?12:0);muTone('square',muHz(c.r+36+n),t,sd*.7,.03*v,2600)}
   /* Melodie mit Haltetoenen */
   const tok=bar.ld[st];const m=tok?muParse(tok):null;
   if(m!==null){let len=1;while(st+len<16&&bar.ld[st+len]==='-')len++;muTone(s.lead,muHz(m),t,sd*len*.92,(s.lead==='triangle'?.16:.075)*v,s.lead==='triangle'?3000:2400)}
@@ -3880,17 +3906,26 @@ function muPlay(name,at){
   if(!name){g.linearRampToValueAtTime(0,t+.7);setTimeout(()=>{if(!MU.cur)MU.song=null},800);return}
   const st=Math.max(t+.08,at||0);
   g.linearRampToValueAtTime(0,t+.06);
-  setTimeout(()=>{if(MU.cur!==name)return;MU.song=muBuild(SONGS[name]);MU.step=0;MU.next=st},70);
+  setTimeout(()=>{if(MU.cur!==name)return;MU.song=muBuild(SONGS[name]);MU.step=0;MU.next=st;MU.t0=st},70);
   g.setValueAtTime(0,st-.01);g.linearRampToValueAtTime(.3,st+.03);
   if(!MU.timer)MU.timer=setInterval(muSched,25);
 }
 /* Welches Stueck passt gerade? */
 const MU_OFF=new Set(['Echo','Timer']);
+const MU_MAP={'Sumo Wrestling':'arena','Tank Battle':'arena','Ball Push':'arena','Ice Floe':'arena','Air Hockey':'arena','Paintball':'arena','Ping Pong':'arena',
+  'Raketen-Arena':'weltall','Meteor Dodge':'weltall','Gravity Flip':'weltall',
+  'Skateboard Racing':'rennen','Lane Rush':'rennen','Grand Prix':'rennen','Balloon Run':'rennen','Road Cross':'rennen',
+  'Tower Stack':'geschick','Bullseye':'geschick','Curling':'geschick','Tightrope':'geschick','Lily Hop':'geschick','Jump Rope':'geschick','Fly Catch':'geschick',
+  'Grab the Fish':'spannung','Match':'spannung','Traffic Light':'spannung','Hot Potato':'chaos','Snake Arena':'chaos'};
 function muFor(){
   if(!MU.on||document.visibilityState==='hidden')return null;
   if(state==='menu')return 'menu';
   if(!game||MU_OFF.has(game.name))return null;
-  if(state==='countdown'||state==='play'){const t=TAGS[game.name]||[];return t.includes('Rennen')?'rennen':t.includes('Kampf')||t.includes('Arena')?'arena':'geschick'}
+  if(state==='countdown'||state==='play'){
+    if(cup&&cup.list&&cup.list.length>2&&cup.i===cup.list.length-1)return 'finale';
+    if(MU_MAP[game.name])return MU_MAP[game.name];
+    const t=TAGS[game.name]||[];return t.includes('Rennen')?'rennen':t.includes('Kampf')||t.includes('Arena')?'arena':t.includes('Reaktion')?'spannung':'geschick';
+  }
   return null;
 }
 function muTick(){
